@@ -4,6 +4,10 @@ import (
 	"strconv"
 )
 
+func checkAlertingDisabled(s ItemSettings) bool {
+	return s.Disabled || s.AlertingDisabled
+}
+
 func generateAlerts(ddata DashboardData) *AlertGroups {
 	alertGroups := new(AlertGroups)
 	alertGroup := new(AlertGroup)
@@ -24,10 +28,6 @@ func generateAlerts(ddata DashboardData) *AlertGroups {
 	}
 	alertGroups.Groups = append(alertGroups.Groups, *alertGroup)
 	return alertGroups
-}
-
-func checkAlertingDisabled(s ItemSettings) bool {
-	return s.Disabled || s.AlertingDisabled
 }
 
 func readRow(alertGroup *AlertGroup, row DataRow) {
