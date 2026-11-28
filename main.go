@@ -119,8 +119,11 @@ type AlertGroups struct {
 	Groups []AlertGroup `yaml:"groups"`
 }
 
+const version = "0.0.1"
+
 func main() {
 
+	showVersion := false
 	manifests := false
 	manifestsDirectory := "./resources"
 	alerts := false
@@ -129,12 +132,18 @@ func main() {
 
 	var dashboardData DashboardData
 
+	flag.BoolVar(&showVersion, "version", showVersion, "Print the version and exit")
 	flag.BoolVar(&manifests, "manifests", manifests, "Generate a dashboard manifest and write it to disk")
 	flag.StringVar(&manifestsDirectory, "manifests-directory", manifestsDirectory, "Directory in which the manifests will be generated")
 	flag.BoolVar(&alerts, "alerts", alerts, "Generate alert configuration and write it to disk")
 	flag.StringVar(&alertsDirectory, "alerts-directory", alertsDirectory, "Alerts configuration directory")
 	flag.StringVar(&configFile, "config", configFile, "Dashboard configuration file")
 	flag.Parse()
+
+	if showVersion {
+		fmt.Printf("Version: %s\n", version)
+		return
+	}
 
 	dashboardData.getConf(configFile)
 
