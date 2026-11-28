@@ -54,6 +54,7 @@ func (g *GroupSettings) inheritGroupSettings(parentSettings GroupSettings) *Grou
 	if !(g.Columns > 0) {
 		g.Columns = parentSettings.Columns
 	}
+	//TODO: overwrite spacing > 0
 	if !(g.Spacing > 0) {
 		g.Spacing = parentSettings.Spacing
 	}
