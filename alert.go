@@ -4,8 +4,11 @@ import (
 	"strconv"
 )
 
-func generateAlerts(ddata DashboardData) *AlertGroups {
+func checkAlertingDisabled(s ItemSettings) bool {
+	return s.Disabled || s.AlertingDisabled
+}
 
+func generateAlerts(ddata DashboardData) *AlertGroups {
 	alertGroups := new(AlertGroups)
 	alertGroup := new(AlertGroup)
 
@@ -18,7 +21,7 @@ func generateAlerts(ddata DashboardData) *AlertGroups {
 
 	for _, row := range ddata.Rows {
 		row.ItemSettings.inheritItemSettings(ddata.DefaultItemSettings)
-		if row.ItemSettings.Disabled || row.ItemSettings.AlertingDisabled {
+		if checkAlertingDisabled(row.ItemSettings) {
 			continue
 		}
 		readRow(alertGroup, row)
@@ -27,36 +30,27 @@ func generateAlerts(ddata DashboardData) *AlertGroups {
 	return alertGroups
 }
 
-func readRow(
-	alertGroup *AlertGroup,
-	row DataRow) {
-
+func readRow(alertGroup *AlertGroup, row DataRow) {
 	for _, column := range row.Columns {
 		column.ItemSettings.inheritItemSettings(row.ItemSettings)
-		if column.ItemSettings.Disabled || column.ItemSettings.AlertingDisabled {
+		if checkAlertingDisabled(column.ItemSettings) {
 			continue
 		}
 		readRowColumn(alertGroup, column)
 	}
 }
 
-func readRowColumn(
-	alertGroup *AlertGroup,
-	column DataRowColumn) {
-
+func readRowColumn(alertGroup *AlertGroup, column DataRowColumn) {
 	for _, group := range column.Groups {
 		group.ItemSettings.inheritItemSettings(column.ItemSettings)
-		if group.ItemSettings.Disabled || group.ItemSettings.AlertingDisabled {
+		if checkAlertingDisabled(group.ItemSettings) {
 			continue
 		}
 		readRowColumnGroup(alertGroup, group)
 	}
 }
 
-func readRowColumnGroup(
-	alertGroup *AlertGroup,
-	group DataRowColumnGroup) {
-
+func readRowColumnGroup(alertGroup *AlertGroup, group DataRowColumnGroup) {
 	for _, panel := range group.Items {
 		panel.configureItemSettings(group.ItemSettings)
 		if panel.Disabled || panel.AlertingDisabled {
@@ -66,9 +60,7 @@ func readRowColumnGroup(
 	}
 }
 
-func generateAlert(
-	alertGroup *AlertGroup,
-	panel DataRowColumnGroupItem) {
+func generateAlert(alertGroup *AlertGroup, panel DataRowColumnGroupItem) {
 	for _, r := range panel.Ranges {
 		if len(r.Severity) == 0 ||
 			(panel.CriticalDisabled && r.Severity == "critical") ||

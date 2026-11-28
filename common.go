@@ -1,21 +1,13 @@
 package main
 
-func (s *ItemSettings) inheritItemSettings(parentSettings ItemSettings) *ItemSettings {
+func (s *ItemSettings) inheritFrom(parentSettings ItemSettings) {
 	if len(s.Type) == 0 {
 		s.Type = parentSettings.Type
 	}
-	if parentSettings.Disabled {
-		s.Disabled = true
-	}
-	if parentSettings.AlertingDisabled {
-		s.AlertingDisabled = true
-	}
-	if parentSettings.CriticalDisabled {
-		s.CriticalDisabled = true
-	}
-	if parentSettings.WarningDisabled {
-		s.WarningDisabled = true
-	}
+	s.Disabled = s.Disabled || parentSettings.Disabled
+	s.AlertingDisabled = s.AlertingDisabled || parentSettings.AlertingDisabled
+	s.CriticalDisabled = s.CriticalDisabled || parentSettings.CriticalDisabled
+	s.WarningDisabled = s.WarningDisabled || parentSettings.WarningDisabled
 	if len(s.Service) == 0 {
 		s.Service = parentSettings.Service
 	}
@@ -31,6 +23,10 @@ func (s *ItemSettings) inheritItemSettings(parentSettings ItemSettings) *ItemSet
 	if !(s.Height > 0) {
 		s.Height = parentSettings.Height
 	}
+}
+
+func (s *ItemSettings) inheritItemSettings(parentSettings ItemSettings) *ItemSettings {
+	s.inheritFrom(parentSettings)
 	return s
 }
 
@@ -38,18 +34,10 @@ func (s *DataRowColumnGroupItem) configureItemSettings(parentSettings ItemSettin
 	if len(s.Type) == 0 {
 		s.Type = parentSettings.Type
 	}
-	if parentSettings.Disabled {
-		s.Disabled = true
-	}
-	if parentSettings.AlertingDisabled {
-		s.AlertingDisabled = true
-	}
-	if parentSettings.CriticalDisabled {
-		s.CriticalDisabled = true
-	}
-	if parentSettings.WarningDisabled {
-		s.WarningDisabled = true
-	}
+	s.Disabled = s.Disabled || parentSettings.Disabled
+	s.AlertingDisabled = s.AlertingDisabled || parentSettings.AlertingDisabled
+	s.CriticalDisabled = s.CriticalDisabled || parentSettings.CriticalDisabled
+	s.WarningDisabled = s.WarningDisabled || parentSettings.WarningDisabled
 	if len(s.Service) == 0 {
 		s.Service = parentSettings.Service
 	}

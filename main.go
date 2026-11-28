@@ -173,10 +173,6 @@ func (c *DashboardData) getConf(configFile string) *DashboardData {
 		log.Fatal(err)
 	}
 
-	if err != nil {
-		log.Fatalf("Unmarshal: %v", err)
-	}
-
 	c.loadDefaults()
 
 	return c
@@ -222,8 +218,7 @@ func (c *DashboardData) loadDefaults() *DashboardData {
 	return c
 }
 
-func generateDashboardManifest(folderUid string, outputDir string, dashboard dashboard.Dashboard) error {
-
+func writeJSON(folderUid string, outputDir string, dashboard dashboard.Dashboard) error {
 	if err := os.MkdirAll(outputDir, 0777); err != nil {
 		return err
 	}
@@ -235,11 +230,11 @@ func generateDashboardManifest(folderUid string, outputDir string, dashboard das
 	}
 
 	filename := *dashboard.Uid + ".json"
-	if err := os.WriteFile(filepath.Join(outputDir, filename), manifestJSON, 0666); err != nil {
-		return err
-	}
+	return os.WriteFile(filepath.Join(outputDir, filename), manifestJSON, 0666)
+}
 
-	return nil
+func generateDashboardManifest(folderUid string, outputDir string, dashboard dashboard.Dashboard) error {
+	return writeJSON(folderUid, outputDir, dashboard)
 }
 
 func generateAlertGroupFile(outputDir string, dashboard dashboard.Dashboard, alertGroups *AlertGroups) error {
@@ -253,12 +248,7 @@ func generateAlertGroupFile(outputDir string, dashboard dashboard.Dashboard, ale
 	}
 
 	filename := *dashboard.Uid + ".rules.yaml"
-	if err := os.WriteFile(filepath.Join(outputDir, filename), alertConfig, 0666); err != nil {
-		return err
-	}
-
-	return nil
-
+	return os.WriteFile(filepath.Join(outputDir, filename), alertConfig, 0666)
 }
 
 func printDashboard(dashboard dashboard.Dashboard) {
